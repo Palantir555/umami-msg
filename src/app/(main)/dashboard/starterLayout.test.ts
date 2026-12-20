@@ -24,3 +24,22 @@ test('does not insert disconnected funnels for a site without any', () => {
     false,
   );
 });
+
+test('can include download clicks alongside the map and pages without displacing funnels', () => {
+  const { rows } = starterLayout('site', [{ id: 'one' }, { id: 'two' }], true);
+  expect(rows[1].columns.map(column => column.component.type)).toEqual([
+    'WorldMap',
+    'Downloads',
+    'MetricsTable',
+  ]);
+  expect(rows[1].columns.reduce((sum, column) => sum + column.size, 0)).toBe(100);
+  expect(rows[1].columns[1].component).toMatchObject({
+    entityId: 'site',
+    props: { downloadEvent: 'Download', fileProperty: 'file' },
+  });
+  expect(rows[2].columns.map(column => column.component.type)).toEqual([
+    'Funnel',
+    'Funnel',
+    'MetricsTable',
+  ]);
+});

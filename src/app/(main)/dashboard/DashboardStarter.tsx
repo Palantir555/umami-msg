@@ -1,4 +1,4 @@
-import { Button, Icon, Row, Text } from '@umami/react-zen';
+import { Button, Checkbox, Icon, Row, Text } from '@umami/react-zen';
 import { useState } from 'react';
 import { Panel } from '@/components/common/Panel';
 import { useBoard } from '@/components/hooks';
@@ -10,13 +10,14 @@ import { starterLayout } from './starterLayout';
 export function DashboardStarter() {
   const { board, updateBoard } = useBoard();
   const [websiteId, setWebsiteId] = useState<string>();
+  const [downloads, setDownloads] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const { data, isFetching, error } = useFunnelsQuery({ websiteId });
   const rows = board.parameters?.rows ?? [];
   const hasContent = rows.some(row => row.columns.some(column => column.component));
 
   function applyLayout() {
-    const layout = starterLayout(websiteId, data?.data ?? []);
+    const layout = starterLayout(websiteId, data?.data ?? [], downloads);
     updateBoard({
       parameters: {
         ...board.parameters,
@@ -51,6 +52,9 @@ export function DashboardStarter() {
           includeTeams
           onChange={id => setWebsiteId(String(id))}
         />
+        <Checkbox isSelected={downloads} onChange={setDownloads}>
+          Include downloads
+        </Checkbox>
         <Button variant="primary" isDisabled={!websiteId || isFetching} onPress={applyLayout}>
           <Icon>
             <LayoutDashboard />

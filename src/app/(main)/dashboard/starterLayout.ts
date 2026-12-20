@@ -1,7 +1,12 @@
 import { v4 as uuid } from 'uuid';
+import { DEFAULT_DOWNLOAD_PROPS } from '@/lib/boards';
 import type { BoardColumn, BoardParameters } from '@/lib/types';
 
-export function starterLayout(websiteId: string, funnels: { id: string }[]): BoardParameters {
+export function starterLayout(
+  websiteId: string,
+  funnels: { id: string }[],
+  includeDownloads = false,
+): BoardParameters {
   function card(
     type: string,
     title?: string,
@@ -24,8 +29,14 @@ export function starterLayout(websiteId: string, funnels: { id: string }[]): Boa
       {
         id: uuid(),
         columns: [
-          card('WorldMap', 'Visitors by country', undefined, 60),
-          card('MetricsTable', 'Top pages', { type: 'path', limit: 10 }, 40),
+          card('WorldMap', 'Visitors by country', undefined, includeDownloads ? 44 : 60),
+          ...(includeDownloads ? [card('Downloads', 'Downloads', DEFAULT_DOWNLOAD_PROPS, 28)] : []),
+          card(
+            'MetricsTable',
+            'Top pages',
+            { type: 'path', limit: 10 },
+            includeDownloads ? 28 : 40,
+          ),
         ],
       },
       {

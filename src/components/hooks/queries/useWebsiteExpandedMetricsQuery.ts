@@ -15,7 +15,7 @@ export type WebsiteExpandedMetricsData = {
 
 export function useWebsiteExpandedMetricsQuery(
   websiteId: string,
-  params: { type: string; limit?: number; search?: string },
+  params: { type: string; limit?: number; search?: string; event?: string },
   options?: ReactQueryOptions<WebsiteExpandedMetricsData>,
 ) {
   const { get, useQuery } = useApi();

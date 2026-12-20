@@ -1,6 +1,8 @@
 import { isBoardComponentSupportedByEntityType } from './boardComponentCompatibility';
 import type { Board, BoardComponentConfig, BoardParameters } from './types';
 
+export const DEFAULT_DOWNLOAD_PROPS = { downloadEvent: 'Download', fileProperty: 'file' };
+
 export const BOARD_TYPES = {
   dashboard: 'dashboard',
   mixed: 'mixed',
