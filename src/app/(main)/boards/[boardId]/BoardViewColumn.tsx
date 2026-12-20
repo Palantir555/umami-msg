@@ -34,29 +34,38 @@ export function BoardViewColumn({
   const showBadge = showEntityBadge && isOpenBoardType(boardType) && !!entityBadge;
 
   return (
-    <Panel height="100%">
+    <Panel
+      height="100%"
+      paddingX="4"
+      paddingY="4"
+      gap="3"
+      style={{
+        overflow: 'auto',
+        borderRadius: 16,
+        borderColor: 'color-mix(in srgb, var(--zen-fg) 12%, transparent)',
+        boxShadow: '0 2px 6px rgb(22 39 80 / 3%)',
+      }}
+    >
       {showBadge ? (
         <Row justifyContent={title ? 'space-between' : 'flex-end'} alignItems="center">
-          {title && <Heading>{title}</Heading>}
+          {title && <Heading size="lg">{title}</Heading>}
           <BoardEntityBadge {...entityBadge} />
         </Row>
       ) : (
-        title && <Heading>{title}</Heading>
+        title && <Heading size="lg">{title}</Heading>
       )}
       {description && <Text color="muted">{description}</Text>}
-      <Column width="100%" height="100%" style={{ minHeight: 0 }}>
-        <Column width="100%" flexGrow={1} style={{ minHeight: 0 }}>
-          {!isLoading &&
-            (isUnavailable ? (
-              <Empty message="Selected item is no longer available." />
-            ) : (
-              <BoardComponentRenderer
-                config={component}
-                websiteId={entityId}
-                entityType={entityType}
-              />
-            ))}
-        </Column>
+      <Column width="100%" flexGrow={1}>
+        {!isLoading &&
+          (isUnavailable ? (
+            <Empty message="Selected item is no longer available." />
+          ) : (
+            <BoardComponentRenderer
+              config={component}
+              websiteId={entityId}
+              entityType={entityType}
+            />
+          ))}
       </Column>
     </Panel>
   );

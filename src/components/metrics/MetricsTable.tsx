@@ -78,7 +78,7 @@ export function MetricsTable({
       error={error}
       minHeight="400px"
     >
-      <Grid padding="2">
+      <Grid padding={props.showBars ? '0' : '2'}>
         {data && <ListTable {...props} data={filteredData} renderLabel={renderLabel} />}
         {showMore && limit && (
           <Row justifyContent="center" alignItems="flex-end" paddingTop="4">

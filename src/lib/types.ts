@@ -378,6 +378,7 @@ export interface BoardColumn {
 }
 
 export interface BoardRow {
+  height?: number;
   id: string;
   columns: BoardColumn[];
   size?: number;

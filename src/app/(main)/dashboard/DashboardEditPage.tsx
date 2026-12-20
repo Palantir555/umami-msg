@@ -7,6 +7,7 @@ import { PageBody } from '@/components/common/PageBody';
 import { useNavigation } from '@/components/hooks';
 import { DashboardEditHeader } from './DashboardEditHeader';
 import { DashboardProvider } from './DashboardProvider';
+import { DashboardStarter } from './DashboardStarter';
 
 export function DashboardEditPage() {
   const { teamId, router } = useNavigation();
@@ -26,6 +27,7 @@ export function DashboardEditPage() {
       <PageBody>
         <Column>
           <DashboardEditHeader />
+          <DashboardStarter />
           <BoardControls />
           <BoardEditBody requiresBoardWebsite={false} />
         </Column>

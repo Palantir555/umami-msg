@@ -24,6 +24,7 @@ export interface ListTableProps {
   renderLabel?: (data: ListData, index: number) => ReactNode;
   renderChange?: (data: ListData, index: number) => ReactNode;
   animate?: boolean;
+  showBars?: boolean;
   virtualize?: boolean;
   showPercentage?: boolean;
   itemCount?: number;
@@ -37,6 +38,7 @@ export function ListTable({
   renderLabel,
   renderChange,
   animate = true,
+  showBars = false,
   virtualize = false,
   showPercentage = true,
   itemCount = 10,
@@ -53,6 +55,7 @@ export function ListTable({
       <AnimatedRow
         key={`${label}${index}`}
         label={renderLabel ? renderLabel(row, index) : (label ?? t(labels.unknown))}
+        bar={showBars && data[0]?.count ? (100 * count) / data[0].count : 0}
         value={count}
         percent={percent}
         animate={animate && !virtualize && !reducedMotion}
@@ -64,23 +67,21 @@ export function ListTable({
     );
   };
 
-  const ListTableRow = ({ index, style }: RowComponentProps) => {
-    return <div style={style}>{getRow(data[index], index)}</div>;
-  };
-
   return (
     <Column gap>
-      <Grid
-        alignItems="center"
-        justifyContent="space-between"
-        paddingLeft="2"
-        columns={'1fr 100px'}
-      >
-        <Text weight="bold">{title}</Text>
-        <Text weight="bold" align="center">
-          {metric}
-        </Text>
-      </Grid>
+      {(title || metric || !showBars) && (
+        <Grid
+          alignItems="center"
+          justifyContent="space-between"
+          paddingLeft="2"
+          columns={'1fr 100px'}
+        >
+          <Text weight="bold">{title}</Text>
+          <Text weight="bold" align="center">
+            {metric}
+          </Text>
+        </Grid>
+      )}
       <Column gap="1">
         {data?.length === 0 && <Empty />}
         {virtualize && data.length > 0 ? (
@@ -90,7 +91,7 @@ export function ListTable({
             rowCount={data.length}
             rowHeight={ITEM_SIZE}
             rowComponent={ListTableRow}
-            rowProps={{}}
+            rowProps={{ data, getRow }}
           />
         ) : (
           data.map(getRow)
@@ -100,8 +101,21 @@ export function ListTable({
   );
 }
 
+function ListTableRow({
+  index,
+  style,
+  data,
+  getRow,
+}: RowComponentProps<{
+  data: ListData[];
+  getRow: (row: ListData, index: number) => ReactNode;
+}>) {
+  return <div style={style}>{getRow(data[index], index)}</div>;
+}
+
 const AnimatedRow = ({
   label,
+  bar,
   value = 0,
   percent,
   change,
@@ -128,7 +142,14 @@ const AnimatedRow = ({
 
   return (
     <Grid
-      columns={showPercentage ? '1fr 50px 50px' : '1fr 100px'}
+      style={
+        bar
+          ? {
+              backgroundImage: `linear-gradient(90deg, rgb(105 112 239 / 12%) ${bar}%, transparent ${bar}%)`,
+            }
+          : undefined
+      }
+      columns={showPercentage ? 'minmax(0, 1fr) 50px 50px' : 'minmax(0, 1fr) 100px'}
       paddingLeft="2"
       alignItems="center"
       borderRadius
@@ -142,7 +163,7 @@ const AnimatedRow = ({
       </Row>
       <Row
         alignItems="center"
-        height="30px"
+        height={bar ? '28px' : '30px'}
         justifyContent={showPercentage ? 'flex-end' : 'center'}
       >
         {change}

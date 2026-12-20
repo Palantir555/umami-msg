@@ -54,7 +54,7 @@ test.describe('User tests', () => {
     await page.getByTestId('input-password').locator('input').fill('newPassword');
     await page.getByTestId('button-submit').click();
 
-    await expect(page).toHaveURL(/\/websites$/);
+    await expect(page).toHaveURL(/\/dashboard$/);
   });
 
   test('deletes a user', async ({ page }) => {

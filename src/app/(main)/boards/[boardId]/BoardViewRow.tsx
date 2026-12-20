@@ -1,28 +1,23 @@
-import { Box, Row } from '@umami/react-zen';
 import type { BoardColumn } from '@/lib/types';
+import styles from './Board.module.css';
 import { BoardViewColumn } from './BoardViewColumn';
-import { MIN_COLUMN_WIDTH } from './boardConstants';
 
 export function BoardViewRow({
   columns,
+  height,
   showEntityBadges = true,
 }: {
   columns: BoardColumn[];
+  height?: number;
   showEntityBadges?: boolean;
 }) {
   return (
-    <Row gap="3" width="100%" overflowX="auto">
+    <div className={styles.row}>
       {columns.map(column => (
-        <Box
-          key={column.id}
-          flexGrow={column.size ?? 1}
-          flexShrink={1}
-          flexBasis="0%"
-          minWidth={`${MIN_COLUMN_WIDTH}px`}
-        >
+        <div key={column.id} className={styles.cell} style={{ flexGrow: column.size ?? 1, height }}>
           <BoardViewColumn component={column.component} showEntityBadge={showEntityBadges} />
-        </Box>
+        </div>
       ))}
-    </Row>
+    </div>
   );
 }

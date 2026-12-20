@@ -38,7 +38,7 @@ export function BoardEditColumn({
   canRemove?: boolean;
 }) {
   const [showSelect, setShowSelect] = useState(false);
-  const [showActions, setShowActions] = useState(false);
+
   const { board } = useBoard();
   const { t, labels } = useMessages();
   const { teamId } = useNavigation();
@@ -86,33 +86,45 @@ export function BoardEditColumn({
       description={description}
       width="100%"
       height="100%"
+      paddingX="4"
+      paddingY="4"
+      gap="3"
       position="relative"
-      onMouseEnter={() => setShowActions(true)}
-      onMouseLeave={() => setShowActions(false)}
     >
-      {canEdit && (showActions || !hasComponent) && (
+      {canEdit && (
         <Box
           position="absolute"
-          top="50%"
-          left="50%"
+          top={hasComponent ? '6px' : '50%'}
+          left={hasComponent ? undefined : '50%'}
+          right={hasComponent ? '6px' : undefined}
           zIndex={100}
-          style={{ transform: 'translate(-50%, -50%)' }}
+          style={{ transform: hasComponent ? undefined : 'translate(-50%, -50%)' }}
         >
           <Row
             gap="1"
-            padding={hasComponent ? '2' : undefined}
+            padding={hasComponent ? '1' : undefined}
             borderRadius={hasComponent || undefined}
             backgroundColor={hasComponent ? 'surface-sunken' : undefined}
           >
             <TooltipTrigger delay={0}>
-              <Button variant="outline" onPress={() => setShowSelect(true)}>
+              <Button
+                aria-label={t(hasComponent ? labels.edit : labels.selectComponent)}
+                size="sm"
+                variant="outline"
+                onPress={() => setShowSelect(true)}
+              >
                 <Icon size="sm">{hasComponent ? <Pencil /> : <Plus />}</Icon>
               </Button>
               <Tooltip>{t(hasComponent ? labels.edit : labels.selectComponent)}</Tooltip>
             </TooltipTrigger>
             {canRemoveAction && (
               <TooltipTrigger delay={0}>
-                <Button variant="outline" onPress={handleRemove}>
+                <Button
+                  aria-label={t(labels.remove)}
+                  size="sm"
+                  variant="outline"
+                  onPress={handleRemove}
+                >
                   <Icon size="sm">
                     <X />
                   </Icon>

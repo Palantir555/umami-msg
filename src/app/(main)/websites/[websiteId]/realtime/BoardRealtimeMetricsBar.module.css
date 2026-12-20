@@ -1,0 +1,44 @@
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 20px;
+  align-items: center;
+}
+.strip span {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 8px;
+  color: var(--zen-fg-muted);
+}
+.stat strong {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -0.035em;
+  margin-top: 6px;
+}
+.timeline {
+  grid-column: span 2;
+}
+.bars {
+  display: flex;
+  height: 46px;
+  gap: 3px;
+  align-items: flex-end;
+  margin-top: 6px;
+}
+.bars div {
+  flex: 1;
+  background: linear-gradient(#7062eb, #aba5fa);
+  min-height: 2px;
+  border-radius: 3px;
+}
+.bars div:hover {
+  background: #15acac;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bars div {
+    transition: height 320ms ease;
+  }
+}
