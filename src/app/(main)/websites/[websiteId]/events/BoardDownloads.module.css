@@ -1,0 +1,63 @@
+.card {
+  --accent: light-dark(#087f75, #54d6bd);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 12%;
+  margin: 0 0 22px;
+}
+
+.metrics dt {
+  color: var(--zen-fg-muted);
+  font-size: 13px;
+}
+
+.metrics dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: clamp(24px, 10cqi, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.metrics > div:first-child dd {
+  color: var(--accent);
+}
+
+.files {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+}
+
+.files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+}
+
+.files span {
+  overflow-wrap: anywhere;
+}
+
+.track {
+  grid-column: 1 / -1;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 4px;
+}
+
+.track > div {
+  height: 5px;
+  background: linear-gradient(90deg, var(--accent), #31b5be);
+  border-radius: inherit;
+  transition: width 300ms;
+}

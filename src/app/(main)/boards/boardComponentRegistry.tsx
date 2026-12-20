@@ -8,6 +8,7 @@ import { BoardRevenueChart } from '@/app/(main)/websites/[websiteId]/(reports)/r
 import { BoardRevenueMetricsBar } from '@/app/(main)/websites/[websiteId]/(reports)/revenue/BoardRevenueMetricsBar';
 import { BoardRevenueMetricsTable } from '@/app/(main)/websites/[websiteId]/(reports)/revenue/BoardRevenueMetricsTable';
 import { BoardUTM } from '@/app/(main)/websites/[websiteId]/(reports)/utm/BoardUTM';
+import { BoardDownloads } from '@/app/(main)/websites/[websiteId]/events/BoardDownloads';
 import { BoardEventProperties } from '@/app/(main)/websites/[websiteId]/events/BoardEventProperties';
 import { EventsMetricsBar } from '@/app/(main)/websites/[websiteId]/events/EventsMetricsBar';
 import { BoardRealtimeActiveUsers } from '@/app/(main)/websites/[websiteId]/realtime/BoardRealtimeActiveUsers';
@@ -20,6 +21,7 @@ import {
   Calendar,
   ChartColumnBig,
   ChartPie,
+  Download,
   FileText,
   GitBranch,
   Globe,
@@ -32,6 +34,7 @@ import { EventsChart } from '@/components/metrics/EventsChart';
 import { MetricsTable } from '@/components/metrics/MetricsTable';
 import { WeeklyTraffic } from '@/components/metrics/WeeklyTraffic';
 import { WorldMap } from '@/components/metrics/WorldMap';
+import { DEFAULT_DOWNLOAD_PROPS } from '@/lib/boards';
 import { CURRENCIES, DEFAULT_CURRENCY } from '@/lib/constants';
 
 export interface ConfigField {
@@ -384,6 +387,20 @@ const componentDefinitions: ComponentDefinition[] = [
     group: 'Events',
     icon: ChartPie,
     component: EventsChart,
+  },
+  {
+    type: 'Downloads',
+    name: 'Downloads',
+    description: 'Visitors who clicked a download and clicks by file',
+    category: 'overview',
+    group: 'Events',
+    icon: Download,
+    component: BoardDownloads,
+    defaultProps: DEFAULT_DOWNLOAD_PROPS,
+    configFields: [
+      { name: 'downloadEvent', label: 'Event name', type: 'text', required: true },
+      { name: 'fileProperty', label: 'Filename property', type: 'text', required: true },
+    ],
   },
   {
     type: 'EventProperties',
