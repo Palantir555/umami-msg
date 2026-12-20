@@ -19,7 +19,13 @@
 
 ## 🚀 Getting Started
 
-A detailed getting started guide can be found at [umami.is/docs](https://umami.is/docs/).
+Download the **codex/dashboard** branch as a ZIP or run `git clone --branch codex/dashboard <repository-url>` with the URL under **Code**. Open the project directory and follow the Docker or source instructions below. The [Umami documentation](https://umami.is/docs/) covers website setup and tracking.
+
+### Personal dashboards
+
+Add your website in **Websites**. In **Dashboard** choose **Design**, pick a website and select **Use layout**. Resize the cards, choose any saved funnels you want to display and save. **Wall mode** hides navigation while the dashboard refreshes every ten seconds.
+
+**Include downloads** is optional. The card reads an existing event and filename property, initially `Download` and `file`. Edit the card to match your own event names. It counts visitors across all files and shows clicks by filename. A click does not confirm a completed transfer.
 
 ---
 
@@ -33,8 +39,6 @@ A detailed getting started guide can be found at [umami.is/docs](https://umami.i
 ### Get the source code and install packages
 
 ```bash
-git clone https://github.com/umami-software/umami.git
-cd umami
 pnpm install
 ```
 
@@ -75,19 +79,13 @@ To bind to the `HOSTNAME` and `PORT` set in your `.env` file, start with `pnpm r
 
 ## 🐳 Installing with Docker
 
-Umami provides Docker images as well as a Docker compose file for easy deployment.
-
-Docker image:
+Docker Compose builds the dashboard from this directory and runs it with PostgreSQL. For a new installation, add `APP_SECRET` and `TWO_FACTOR_ENCRYPTION_KEY` to a local `.env` file. Generate a separate value for each with `openssl rand -hex 32`. Keep your existing values when upgrading.
 
 ```bash
-docker pull docker.umami.is/umami-software/umami:latest
+docker compose up -d --build
 ```
 
-Docker compose (Runs Umami with a PostgreSQL database):
-
-```bash
-docker compose up -d
-```
+Open [localhost:3000](http://localhost:3000). On a new installation, sign in with **admin** and **umami**, then change the password.
 
 ---
 
@@ -101,11 +99,11 @@ pnpm install
 pnpm build
 ```
 
-To update the Docker image, simply pull the new images and rebuild:
+For Docker Compose, update the source in the same project directory and rebuild the application.
 
 ```bash
-docker compose pull
-docker compose up --force-recreate -d
+git pull
+docker compose up -d --build --no-deps umami
 ```
 
 ---

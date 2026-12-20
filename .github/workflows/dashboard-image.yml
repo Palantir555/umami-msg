@@ -2,7 +2,7 @@ name: Dashboard image
 
 on:
   push:
-    branches: [codex/live-dashboard]
+    branches: [codex/dashboard]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/codex/live-dashboard'
+    if: github.ref == 'refs/heads/codex/dashboard'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
