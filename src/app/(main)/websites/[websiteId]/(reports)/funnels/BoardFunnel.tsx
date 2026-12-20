@@ -3,16 +3,19 @@ import { EmptyPlaceholder } from '@/components/common/EmptyPlaceholder';
 import { LoadingPanel } from '@/components/common/LoadingPanel';
 import { useFunnelDefinitionQuery } from '@/components/hooks/queries/useSavedDefinitionsQuery';
 import { Link2Off } from '@/components/icons';
+import { CompactFunnel } from './CompactFunnel';
 import { Funnel } from './Funnel';
 
 export function BoardFunnel({
   websiteId,
   reportId,
   isPreview,
+  layout,
 }: {
   websiteId: string;
   reportId?: string;
   isPreview?: boolean;
+  layout?: 'compact' | 'detailed';
 }) {
   const { data, isLoading, error, isFetching } = useFunnelDefinitionQuery(
     websiteId,
@@ -47,7 +50,9 @@ export function BoardFunnel({
 
   return (
     <LoadingPanel data={data} isLoading={isLoading} isFetching={isFetching} error={error}>
-      {data ? (
+      {data && layout === 'compact' ? (
+        <CompactFunnel id={data.id} websiteId={websiteId} name={data.name} />
+      ) : data ? (
         <Funnel
           id={data.id}
           name={data.name}

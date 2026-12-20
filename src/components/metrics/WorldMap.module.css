@@ -1,7 +1,67 @@
+.map {
+  position: relative;
+  margin: auto 0;
+  overflow: hidden;
+  border-radius: 12px;
+  min-height: 160px;
+  flex: 1;
+  justify-content: center;
+}
+.map > svg {
+  width: 100%;
+  max-height: var(--map-height, 520px);
+}
 .geography {
+  transition: fill 150ms ease;
+}
+.geography:hover,
+.geography:focus-visible {
+  fill: #f2a74e;
   outline: none;
 }
-
-.geography:hover {
-  fill: var(--map-hover-color);
+.legend,
+.tools {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  background: var(--zen-surface);
+  border: 1px solid var(--zen-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.legend {
+  margin: 4px auto 10px;
+  padding: 4px 10px;
+  gap: 8px;
+}
+.legend div {
+  display: flex;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.legend i {
+  width: 13px;
+  height: 7px;
+}
+.tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  background: none;
+  border: 0;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+.tools button:hover {
+  background: var(--zen-interactive-bg);
+}
+.tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

@@ -178,7 +178,18 @@ const componentDefinitions: ComponentDefinition[] = [
     group: 'Behavior',
     icon: GitBranch,
     component: BoardFunnel,
+    defaultProps: { layout: 'compact' },
     configFields: [
+      {
+        name: 'layout',
+        label: 'Layout',
+        type: 'select',
+        defaultValue: 'compact',
+        options: [
+          { label: 'Compact', value: 'compact' },
+          { label: 'Detailed', value: 'detailed' },
+        ],
+      },
       {
         name: 'reportId',
         label: 'Saved funnel',
@@ -322,7 +333,7 @@ const componentDefinitions: ComponentDefinition[] = [
     category: 'tables',
     group: 'Traffic',
     icon: Sheet,
-    component: MetricsTable,
+    component: props => <MetricsTable {...props} showBars />,
     defaultProps: { type: 'path', limit: 10 },
     configFields: [
       {

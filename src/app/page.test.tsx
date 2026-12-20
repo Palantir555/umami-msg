@@ -18,12 +18,12 @@ test('sends visitors without a token straight to login', () => {
   expect(getTestRouter().replace).toHaveBeenCalledWith('/login');
 });
 
-test('sends logged-in users to their websites', () => {
+test('sends logged-in users to their dashboard', () => {
   localStorage.setItem('umami.auth', JSON.stringify('token'));
 
   render(<RootPage />);
 
-  expect(getTestRouter().replace).toHaveBeenCalledWith('/websites');
+  expect(getTestRouter().replace).toHaveBeenCalledWith('/dashboard');
 });
 
 test('sends logged-in users back to their last team', () => {

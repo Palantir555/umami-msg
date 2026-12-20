@@ -11,7 +11,7 @@ test.describe('Login tests', () => {
     await page.getByTestId('input-password').locator('input').fill(umamiUser.password);
     await page.getByTestId('button-submit').click();
 
-    await expect(page).toHaveURL(/\/websites$/);
+    await expect(page).toHaveURL(/\/dashboard$/);
 
     await logout(page);
   });

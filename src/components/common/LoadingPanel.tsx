@@ -1,7 +1,8 @@
 import { Column, type ColumnProps, Loading } from '@umami/react-zen';
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { Empty } from '@/components/common/Empty';
 import { ErrorMessage } from '@/components/common/ErrorMessage';
+import { BoardClock } from '@/components/hooks/useDateRange';
 
 export interface LoadingPanelProps extends ColumnProps {
   data?: any;
@@ -27,6 +28,11 @@ export function LoadingPanel({
   children,
   ...props
 }: LoadingPanelProps): ReactNode {
+  // Keep the last snapshot on screen during background refreshes.
+  if (useContext(BoardClock) !== null && data != null) {
+    isFetching = false;
+    error = null;
+  }
   const empty = isEmpty ?? checkEmpty(data);
 
   // Show loading spinner only if no data exists

@@ -1,6 +1,6 @@
-import { Box, Button, Column, Icon, Row, Tooltip, TooltipTrigger } from '@umami/react-zen';
+import { Box, Button, Icon, Row } from '@umami/react-zen';
 import { produce } from 'immer';
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 import {
   Group,
   type GroupImperativeHandle,
@@ -9,12 +9,20 @@ import {
 } from 'react-resizable-panels';
 import { v4 as uuid } from 'uuid';
 import { useBoard } from '@/components/hooks';
-import { ChevronDown, GripVertical, Minus, Plus } from '@/components/icons';
+import { ArrowDown, ArrowUp, Columns2, GripVertical, Trash2 } from '@/components/icons';
 import type { BoardColumn as BoardColumnType, BoardComponentConfig } from '@/lib/types';
+import styles from './Board.module.css';
 import { BoardEditColumn } from './BoardEditColumn';
-import { MAX_COLUMNS, MIN_COLUMN_WIDTH } from './boardConstants';
+import {
+  DEFAULT_ROW_HEIGHT,
+  MAX_COLUMNS,
+  MAX_ROW_HEIGHT,
+  MIN_COLUMN_WIDTH,
+  MIN_ROW_HEIGHT,
+} from './boardConstants';
 
 export function BoardEditRow({
+  height,
   rowId,
   rowIndex,
   rowCount,
@@ -25,6 +33,7 @@ export function BoardEditRow({
   onMoveDown,
   onRegisterRef,
 }: {
+  height?: number;
   rowId: string;
   rowIndex: number;
   rowCount: number;
@@ -36,10 +45,13 @@ export function BoardEditRow({
   onRegisterRef: (rowId: string, ref: GroupImperativeHandle | null) => void;
 }) {
   const { board, updateBoard } = useBoard();
-  const [showActions, setShowActions] = useState(false);
-  const moveUpDisabled = rowIndex === 0;
-  const addColumnDisabled = columns.length >= MAX_COLUMNS;
-  const moveDownDisabled = rowIndex === rowCount - 1;
+  const handleHeight = (height?: number) => {
+    updateBoard({
+      parameters: produce(board.parameters, draft => {
+        draft.rows[rowIndex].height = height;
+      }),
+    });
+  };
 
   const handleGroupRef = (ref: GroupImperativeHandle | null) => {
     onRegisterRef(rowId, ref);
@@ -48,12 +60,8 @@ export function BoardEditRow({
   const handleAddColumn = () => {
     updateBoard({
       parameters: produce(board.parameters, draft => {
-        const rowIndex = draft.rows.findIndex(row => row.id === rowId);
         const row = draft.rows[rowIndex];
-
-        if (!row) {
-          draft.rows[rowIndex] = { id: uuid(), columns: [] };
-        }
+        for (const column of row.columns) delete column.size;
         row.columns.push({ id: uuid(), component: null });
       }),
     });
@@ -65,6 +73,7 @@ export function BoardEditRow({
         const row = draft.rows.find(row => row.id === rowId);
         if (row) {
           row.columns = row.columns.filter(col => col.id !== columnId);
+          for (const column of row.columns) delete column.size;
         }
       }),
     });
@@ -85,118 +94,101 @@ export function BoardEditRow({
   };
 
   return (
-    <Box
-      position="relative"
-      height="100%"
-      onMouseEnter={() => setShowActions(true)}
-      onMouseLeave={() => setShowActions(false)}
-    >
-      <Group groupRef={handleGroupRef}>
-        {columns?.map((column, index) => (
-          <Fragment key={`${column.id}:${column.size ?? 'auto'}`}>
-            <ResizablePanel
-              id={column.id}
-              minSize={MIN_COLUMN_WIDTH}
-              defaultSize={column.size != null ? `${column.size}%` : undefined}
-            >
-              <BoardEditColumn
-                {...column}
-                canEdit={canEdit}
-                onRemove={handleRemoveColumn}
-                onSetComponent={handleSetComponent}
-                canRemove={columns.length > 1}
-              />
-            </ResizablePanel>
-            {index < columns.length - 1 && (
-              <Separator
-                style={{
-                  width: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  border: 'none',
-                  outline: 'none',
-                  boxShadow: 'none',
-                  background: 'transparent',
-                }}
-              >
-                <Row
-                  width="100%"
-                  height="100%"
-                  alignItems="center"
-                  justifyContent="center"
-                  style={{ cursor: 'col-resize' }}
-                >
-                  <Icon size="sm">
-                    <GripVertical />
-                  </Icon>
-                </Row>
-              </Separator>
-            )}
-          </Fragment>
-        ))}
-      </Group>
-      {canEdit && showActions && (
-        <Column
-          padding="2"
-          gap="1"
-          position="absolute"
-          top="50%"
-          right="12px"
-          zIndex={20}
-          backgroundColor="surface-sunken"
-          borderRadius
-          style={{ transform: 'translateY(-50%)' }}
-        >
-          <TooltipTrigger delay={0}>
-            <Button
-              variant="outline"
-              onPress={() => onMoveUp(rowId)}
-              isDisabled={moveUpDisabled}
-              style={moveUpDisabled ? { pointerEvents: 'none' } : undefined}
-            >
-              <Icon rotate={180} color={moveUpDisabled ? 'muted' : undefined}>
-                <ChevronDown />
-              </Icon>
+    <Box marginBottom="6">
+      {canEdit && (
+        <Row alignItems="center" gap="2" paddingY="2" style={{ flexWrap: 'wrap' }}>
+          <strong>Row {rowIndex + 1}</strong>
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={handleAddColumn}
+            isDisabled={columns.length >= MAX_COLUMNS}
+          >
+            <Icon>
+              <Columns2 />
+            </Icon>
+            Add column
+          </Button>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginInline: 'auto' }}>
+            Height
+            <input
+              type="range"
+              min={MIN_ROW_HEIGHT}
+              max={MAX_ROW_HEIGHT}
+              step="10"
+              value={height ?? DEFAULT_ROW_HEIGHT}
+              onChange={event => handleHeight(event.target.valueAsNumber)}
+            />
+            {height ? `${height} px` : 'Auto'}
+          </label>
+          {height && (
+            <Button size="sm" variant="quiet" onPress={() => handleHeight()}>
+              Auto
             </Button>
-            <Tooltip placement="top">Move row up</Tooltip>
-          </TooltipTrigger>
-          <TooltipTrigger delay={0}>
-            <Button
-              variant="outline"
-              onPress={handleAddColumn}
-              isDisabled={addColumnDisabled}
-              style={addColumnDisabled ? { pointerEvents: 'none' } : undefined}
-            >
-              <Icon color={addColumnDisabled ? 'muted' : undefined}>
-                <Plus />
-              </Icon>
-            </Button>
-            <Tooltip placement="left">Add column</Tooltip>
-          </TooltipTrigger>
-          <TooltipTrigger delay={0}>
-            <Button variant="outline" onPress={() => onRemove(rowId)}>
-              <Icon>
-                <Minus />
-              </Icon>
-            </Button>
-            <Tooltip placement="left">Remove row</Tooltip>
-          </TooltipTrigger>
-          <TooltipTrigger delay={0}>
-            <Button
-              variant="outline"
-              onPress={() => onMoveDown(rowId)}
-              isDisabled={moveDownDisabled}
-              style={moveDownDisabled ? { pointerEvents: 'none' } : undefined}
-            >
-              <Icon color={moveDownDisabled ? 'muted' : undefined}>
-                <ChevronDown />
-              </Icon>
-            </Button>
-            <Tooltip placement="bottom">Move row down</Tooltip>
-          </TooltipTrigger>
-        </Column>
+          )}
+          <Button
+            size="sm"
+            aria-label="Move row up"
+            variant="quiet"
+            onPress={() => onMoveUp(rowId)}
+            isDisabled={!rowIndex}
+          >
+            <Icon>
+              <ArrowUp />
+            </Icon>
+          </Button>
+          <Button
+            size="sm"
+            aria-label="Move row down"
+            variant="quiet"
+            onPress={() => onMoveDown(rowId)}
+            isDisabled={rowIndex === rowCount - 1}
+          >
+            <Icon>
+              <ArrowDown />
+            </Icon>
+          </Button>
+          <Button size="sm" aria-label="Remove row" variant="quiet" onPress={() => onRemove(rowId)}>
+            <Icon>
+              <Trash2 />
+            </Icon>
+          </Button>
+        </Row>
       )}
+      <div style={{ overflowX: 'auto' }}>
+        <Group
+          key={columns.length}
+          orientation="horizontal"
+          groupRef={handleGroupRef}
+          style={{
+            height: height ?? DEFAULT_ROW_HEIGHT,
+            minWidth: columns.length * (MIN_COLUMN_WIDTH + 20),
+          }}
+        >
+          {columns?.map((column, index) => (
+            <Fragment key={`${column.id}:${column.size ?? 'auto'}`}>
+              <ResizablePanel
+                id={column.id}
+                minSize={MIN_COLUMN_WIDTH}
+                defaultSize={column.size != null ? `${column.size}%` : undefined}
+              >
+                <BoardEditColumn
+                  {...column}
+                  canEdit={canEdit}
+                  onRemove={handleRemoveColumn}
+                  onSetComponent={handleSetComponent}
+                  canRemove={columns.length > 1}
+                />
+              </ResizablePanel>
+              {index < columns.length - 1 && (
+                <Separator title="Drag to resize columns" className={styles.divider}>
+                  <GripVertical size={18} />
+                </Separator>
+              )}
+            </Fragment>
+          ))}
+        </Group>
+      </div>
     </Box>
   );
 }

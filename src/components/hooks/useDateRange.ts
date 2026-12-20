@@ -1,15 +1,19 @@
 import { toZonedTime } from 'date-fns-tz';
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useLocale } from '@/components/hooks/useLocale';
 import { useNavigation } from '@/components/hooks/useNavigation';
 import { DATE_RANGE_CONFIG, DEFAULT_DATE_RANGE_VALUE } from '@/lib/constants';
 import { getCompareDate, getOffsetDateRange, parseDateRange } from '@/lib/date';
 import { getItem } from '@/lib/storage';
 
+// Re-evaluate relative ranges across minute and date boundaries on unattended displays.
+export const BoardClock = createContext<number | null>(null);
+
 export function useDateRange(options: { ignoreOffset?: boolean; timezone?: string } = {}) {
   const {
     query: { date = '', unit = '', offset = 0, compare = 'prev' },
   } = useNavigation();
+  const minute = useContext(BoardClock);
   const { locale } = useLocale();
   const dateRange = useMemo(() => {
     let dateRangeObject = parseDateRange(
@@ -26,7 +30,7 @@ export function useDateRange(options: { ignoreOffset?: boolean; timezone?: strin
     return !options.ignoreOffset && offset
       ? getOffsetDateRange(dateRangeObject, +offset)
       : dateRangeObject;
-  }, [date, unit, offset, options, locale]);
+  }, [date, unit, offset, options, locale, minute]);
 
   const now = new Date();
   const dateCompare = getCompareDate(
